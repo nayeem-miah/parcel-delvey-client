@@ -26,9 +26,10 @@ const registerSchema = z
         role: z.enum([role.SENDER, role.RECEIVER], {
             message: "Role must be either SENDER or RECEIVER"
         }).default(role.SENDER).optional(),
-        password: z.string().min(8, {
-            message: "Password is too short minimum 8 character"
-        }),
+        password: z.string()
+            .min(8, { message: "Password must be at least 8 characters long" })
+            .regex(/[A-Z]/, { message: "Password must contain at least one uppercase letter" })
+            .regex(/[^a-zA-Z0-9]/, { message: "Password must contain at least one special character" }),
         address: z.string().optional(),
         // phone: z.string()
         //     .regex(/^(\+8801|8801|01)[0-9]{9}$/, {
