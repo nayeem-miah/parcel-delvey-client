@@ -25,7 +25,7 @@ export default function IncomingParcel() {
   //  updated current status function
   const handleSubmit = async (id: string) => {
     try {
-      const res = await confirmParcel(id).unwrap();
+      const res = await confirmParcel({ id }).unwrap();
       // console.log(res);
 
       if (res.success) {
@@ -81,7 +81,7 @@ export default function IncomingParcel() {
                   </TableCell>
                   <TableCell>
                     <Button
-                      onClick={() => handleSubmit(parcel._id)}
+                      onClick={() => handleSubmit(parcel._id || (parcel as any).id)}
                       disabled={parcel.currentStatus !== "DISPATCHED"}
                       variant="outline"
                       size="sm"

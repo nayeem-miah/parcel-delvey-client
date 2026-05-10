@@ -4,10 +4,13 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Pagination, PaginationContent, PaginationItem, PaginationNext, PaginationPrevious } from "@/components/ui/pagination"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { cn } from "@/lib/utils"
 import { useCancelParcelMutation, useMyParcelQuery } from "@/redux/features/parcel/parcelApi"
 import type { IParcel } from "@/types"
 import Loading from "@/utils/Loading"
 import NotFount from "@/utils/NotFount"
+import { format } from "date-fns"
+import { Clock, MapPin, Package, Phone, User } from "lucide-react"
 import { useState } from "react"
 import { toast } from "sonner"
 
@@ -35,7 +38,7 @@ export default function MyParcel() {
     //  updated current status function
     const handleSubmit = async (id: string) => {
         try {
-            const res = await cancelParcel(id).unwrap();
+            const res = await cancelParcel({ id }).unwrap();
             console.log(res);
 
             if (res.success) {
@@ -94,7 +97,7 @@ export default function MyParcel() {
                                     </TableCell>
                                     <TableCell>
                                         <Button
-                                            onClick={() => handleSubmit(parcel._id)}
+                                            onClick={() => handleSubmit(parcel._id || (parcel as any).id)}
                                             disabled={parcel.currentStatus === "DELIVERED" || parcel.currentStatus === "CANCELLED" || parcel.currentStatus === "DISPATCHED"}
                                             variant="outline"
                                             size="sm"
@@ -121,56 +124,136 @@ export default function MyParcel() {
                                                     Details
                                                 </Button>
                                             </DialogTrigger>
-                                            <DialogContent className="max-w-lg w-full">
-                                                <DialogHeader>
-                                                    <DialogTitle>Parcel Details</DialogTitle>
-                                                    <DialogDescription>
-                                                        Tracking ID: {parcel.tracking_id}
+                                            <DialogContent className="max-w-2xl w-full p-0 overflow-hidden border-white/10 bg-card/95 backdrop-blur-2xl shadow-2xl rounded-3xl">
+                                                <div className="absolute top-0 left-0 w-full h-1.5 bg-linear-to-r from-rose-500 to-rose-600" />
+
+                                                <DialogHeader className="px-8 pt-8 pb-6 border-b border-white/5 bg-muted/20">
+                                                    <div className="flex items-center gap-3 mb-2">
+                                                        <div className="p-2 rounded-lg bg-rose-500/10 text-rose-500">
+                                                            <Package className="w-5 h-5" />
+                                                        </div>
+                                                        <DialogTitle className="text-2xl font-bold tracking-tight">Parcel Details</DialogTitle>
+                                                    </div>
+                                                    <DialogDescription className="text-sm font-mono bg-muted px-3 py-1 rounded-md w-fit border border-white/5">
+                                                        ID: {parcel.tracking_id}
                                                     </DialogDescription>
                                                 </DialogHeader>
-                                                <div className="space-y-3 text-sm">
-                                                    {/* Sender */}
-                                                    <div>
-                                                        <h4 className="font-semibold">Sender</h4>
-                                                        <p>{parcel.sender.name} ({parcel.sender.email})</p>
-                                                        <p>{parcel.sender.address}</p>
-                                                        <p>📞 {parcel.senderPhone}</p>
+
+                                                <div className="p-8 space-y-8 max-h-[70vh] overflow-y-auto custom-scrollbar">
+                                                    {/* Contact Info Grid */}
+                                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                                        {/* Sender Section */}
+                                                        <div className="space-y-4">
+                                                            <h4 className="text-sm font-bold uppercase tracking-wider text-rose-500 flex items-center gap-2">
+                                                                <div className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                                                                Sender Information
+                                                            </h4>
+                                                            <div className="space-y-3 p-4 rounded-2xl bg-muted/30 border border-white/5">
+                                                                <div className="flex items-start gap-3">
+                                                                    <User className="w-4 h-4 mt-1 text-muted-foreground" />
+                                                                    <div>
+                                                                        <p className="font-semibold">{parcel.sender.name}</p>
+                                                                        <p className="text-xs text-muted-foreground">{parcel.sender.email}</p>
+                                                                    </div>
+                                                                </div>
+                                                                <div className="flex items-start gap-3">
+                                                                    <MapPin className="w-4 h-4 mt-1 text-muted-foreground" />
+                                                                    <p className="text-sm">{parcel.sender.address}</p>
+                                                                </div>
+                                                                <div className="flex items-center gap-3">
+                                                                    <Phone className="w-4 h-4 text-muted-foreground" />
+                                                                    <p className="text-sm font-medium">{parcel.senderPhone}</p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        {/* Receiver Section */}
+                                                        <div className="space-y-4">
+                                                            <h4 className="text-sm font-bold uppercase tracking-wider text-blue-500 flex items-center gap-2">
+                                                                <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                                                                Receiver Information
+                                                            </h4>
+                                                            <div className="space-y-3 p-4 rounded-2xl bg-muted/30 border border-white/5">
+                                                                <div className="flex items-start gap-3">
+                                                                    <User className="w-4 h-4 mt-1 text-muted-foreground" />
+                                                                    <div>
+                                                                        <p className="font-semibold">{parcel.receiver.name}</p>
+                                                                        <p className="text-xs text-muted-foreground">{parcel.receiver.email}</p>
+                                                                    </div>
+                                                                </div>
+                                                                <div className="flex items-start gap-3">
+                                                                    <MapPin className="w-4 h-4 mt-1 text-muted-foreground" />
+                                                                    <p className="text-sm">{parcel.receiver.address}</p>
+                                                                </div>
+                                                                <div className="flex items-center gap-3">
+                                                                    <Phone className="w-4 h-4 text-muted-foreground" />
+                                                                    <p className="text-sm font-medium">{parcel.receiverPhone}</p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
                                                     </div>
-                                                    {/* Receiver */}
-                                                    <div>
-                                                        <h4 className="font-semibold">Receiver</h4>
-                                                        <p>{parcel.receiver.name} ({parcel.receiver.email})</p>
-                                                        <p>{parcel.receiver.address}</p>
-                                                        <p>📞 {parcel.receiverPhone}</p>
+
+                                                    {/* Parcel Specifications */}
+                                                    <div className="space-y-4">
+                                                        <h4 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Parcel Specifications</h4>
+                                                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                                            <div className="p-4 rounded-2xl bg-muted/30 border border-white/5 text-center">
+                                                                <p className="text-[10px] uppercase font-bold text-muted-foreground mb-1">Type</p>
+                                                                <p className="text-sm font-semibold">{parcel.type}</p>
+                                                            </div>
+                                                            <div className="p-4 rounded-2xl bg-muted/30 border border-white/5 text-center">
+                                                                <p className="text-[10px] uppercase font-bold text-muted-foreground mb-1">Weight</p>
+                                                                <p className="text-sm font-semibold">{parcel.weight} kg</p>
+                                                            </div>
+                                                            <div className="p-4 rounded-2xl bg-muted/30 border border-white/5 text-center">
+                                                                <p className="text-[10px] uppercase font-bold text-muted-foreground mb-1">Delivery Fee</p>
+                                                                <p className="text-sm font-bold text-rose-500">${parcel.fee}</p>
+                                                            </div>
+                                                            <div className="p-4 rounded-2xl bg-muted/30 border border-white/5 text-center">
+                                                                <p className="text-[10px] uppercase font-bold text-muted-foreground mb-1">Current Status</p>
+                                                                <Badge variant="outline" className="text-[10px] font-bold h-5 uppercase border-rose-500/50 text-rose-500">
+                                                                    {parcel.currentStatus}
+                                                                </Badge>
+                                                            </div>
+                                                        </div>
                                                     </div>
-                                                    {/* Parcel Info */}
-                                                    <div>
-                                                        <h4 className="font-semibold">Parcel Info</h4>
-                                                        <p>Type: {parcel.type}</p>
-                                                        <p>Weight: {parcel.weight} kg</p>
-                                                        <p>Fee: ${parcel.fee}</p>
-                                                        <p>Status: {parcel.currentStatus}</p>
-                                                    </div>
-                                                    {/* Status Logs */}
-                                                    <div>
-                                                        <h4 className="font-semibold">Status Logs</h4>
-                                                        <ul className="list-disc list-inside space-y-1">
+
+                                                    {/* Status Timeline */}
+                                                    <div className="space-y-6">
+                                                        <h4 className="text-sm font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                                                            <Clock className="w-4 h-4" />
+                                                            Tracking History
+                                                        </h4>
+                                                        <div className="relative pl-6 space-y-6 before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-0.5 before:bg-muted">
                                                             {parcel.statusLogs?.map((log: any, idx: number) => (
-                                                                <li key={idx}>
-                                                                    <span className="font-medium">{log.status}</span> –{" "}
-                                                                    {new Date(log.timestamp).toLocaleString()} by {log.updatedBy}
-                                                                    {log.note && (
-                                                                        <span className="italic text-muted-foreground"> ({log.note})</span>
-                                                                    )}
-                                                                </li>
+                                                                <div key={idx} className="relative">
+                                                                    <div className={cn(
+                                                                        "absolute -left-[31px] top-1 w-5 h-5 rounded-full border-4 border-card z-10",
+                                                                        idx === 0 ? "bg-rose-500 shadow-[0_0_0_4px_rgba(244,63,94,0.1)]" : "bg-muted-foreground/30"
+                                                                    )} />
+                                                                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                                                                        <span className={cn("text-sm font-bold", idx === 0 ? "text-rose-500" : "text-foreground")}>
+                                                                            {log.status}
+                                                                        </span>
+                                                                        <span className="text-[10px] text-muted-foreground font-medium">
+                                                                            {format(new Date(log.timestamp), "MMM d, yyyy • h:mm a")}
+                                                                        </span>
+                                                                    </div>
+                                                                    <p className="text-xs text-muted-foreground mt-1">
+                                                                        Updated by <span className="font-semibold text-foreground/70 uppercase text-[10px]">{log.updatedBy}</span>
+                                                                        {log.note && <span className="italic"> — {log.note}</span>}
+                                                                    </p>
+                                                                </div>
                                                             ))}
-                                                        </ul>
+                                                        </div>
                                                     </div>
-                                                    {/* Created At */}
-                                                    <div>
-                                                        <h4 className="font-semibold">Created At</h4>
-                                                        <p>{new Date(parcel.createdAt).toLocaleString()}</p>
-                                                    </div>
+                                                </div>
+
+                                                <div className="px-8 py-4 bg-muted/20 border-t border-white/5 flex justify-between items-center">
+                                                    <span className="text-[10px] text-muted-foreground uppercase font-bold">Registration Date</span>
+                                                    <span className="text-[10px] font-mono text-muted-foreground">
+                                                        {format(new Date(parcel.createdAt), "PPP p")}
+                                                    </span>
                                                 </div>
                                             </DialogContent>
                                         </Dialog>

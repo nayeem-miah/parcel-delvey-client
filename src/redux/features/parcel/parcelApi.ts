@@ -47,10 +47,15 @@ export const parcelApi = baseApi.injectEndpoints({
         }),
 
         cancelParcel: builder.mutation({
-            query: (id) => ({
-                url: `/parcels/cancel/${id}`,
-                method: "PATCH"
-            }),
+            query: (args) => {
+                const id = typeof args === 'string' ? args : args.id;
+                const note = typeof args === 'string' ? "Cancelled by user" : (args.note || "Cancelled by user");
+                return {
+                    url: `/parcels/cancel/${id}`,
+                    method: "PATCH",
+                    data: { note }
+                };
+            },
             invalidatesTags: ["PARCEL"]
         }),
 
@@ -64,10 +69,15 @@ export const parcelApi = baseApi.injectEndpoints({
         }),
 
         confirmParcel: builder.mutation({
-            query: (id) => ({
-                url: `/parcels/confirm-status/${id}`,
-                method: "PATCH"
-            }),
+            query: (args) => {
+                const id = typeof args === 'string' ? args : args.id;
+                const note = typeof args === 'string' ? "Confirmed by receiver" : (args.note || "Confirmed by receiver");
+                return {
+                    url: `/parcels/confirm-status/${id}`,
+                    method: "PATCH",
+                    data: { note }
+                };
+            },
             invalidatesTags: ["PARCEL"]
         }),
 
